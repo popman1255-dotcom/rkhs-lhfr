@@ -1,0 +1,1613 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>رخص الحفر — دون إنترنت</title>
+<style>
+:root{
+  --navy:#0f2a4a; --navy2:#163a63; --gold:#c9a227; --gold-soft:#f3e5b8;
+  --bg:#edf0f5; --card:#ffffff; --ink:#1c2733; --muted:#66788c; --line:#d8e0ea;
+  --ok:#177245; --ok-bg:#e2f2e8; --warn:#9a6206; --warn-bg:#fdf0d3;
+  --bad:#b42318; --bad-bg:#fde7e4; --closed:#5b6b7d; --closed-bg:#e8edf2;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button{min-height:42px;cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.3}
+.wrap{max-width:1240px;margin:0 auto;padding:0 14px 40px}
+.muted{color:var(--muted);font-size:.92rem}
+
+/* header */
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-bottom:4px solid var(--gold)}
+.head-in{max-width:1240px;margin:0 auto;padding:18px 14px 16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:10px;padding:4px}
+.head-title h1{font-size:1.7rem;font-weight:800}
+.head-title .name{color:#dbe6f3;font-size:.95rem;margin-top:2px}
+.head-side{display:flex;flex-direction:column;gap:8px;align-items:center}
+.today{color:#dbe6f3;font-size:.9rem;text-align:center}
+.head-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn-h{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 14px;font-weight:700;font-size:.92rem}
+.offline-note{color:var(--gold-soft);font-size:.82rem;text-align:center}
+
+/* how */
+.how{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
+.how b{color:var(--navy)}
+.how .step{display:flex;align-items:center;gap:8px;font-size:.95rem}
+.how .num{background:var(--navy);color:var(--gold-soft);width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex:none}
+
+/* alerts & stats */
+.alerts{margin-top:16px;display:none}
+.alerts.show{display:block}
+.alert-box{border-radius:var(--radius);padding:14px 18px;margin-bottom:10px;border:1px solid}
+.alert-box.bad{background:var(--bad-bg);border-color:#f2b8b2}
+.alert-box.warn{background:var(--warn-bg);border-color:#ecd28f}
+.alert-box h3{font-size:1.05rem;margin-bottom:6px}
+.alert-box.bad h3{color:var(--bad)} .alert-box.warn h3{color:var(--warn)}
+.alert-box ul{margin:0;padding-inline-start:20px}
+.alert-box li{margin:2px 0}
+button.link{background:none;border:none;color:var(--navy);font-weight:700;min-height:32px;padding:2px 4px;text-decoration:underline}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:var(--radius);padding:12px 10px;text-align:center}
+.stat .n{font-size:1.9rem;font-weight:800;color:var(--navy);line-height:1.15}
+.stat .l{color:var(--muted);font-size:.88rem;font-weight:600}
+.stat.ok{border-top-color:var(--ok)} .stat.ok .n{color:var(--ok)}
+.stat.warn{border-top-color:var(--gold)} .stat.warn .n{color:var(--warn)}
+.stat.bad{border-top-color:var(--bad)} .stat.bad .n{color:var(--bad)}
+.stat.closed{border-top-color:var(--closed)} .stat.closed .n{color:var(--closed)}
+
+/* tabs */
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 18px;font-weight:700;color:var(--navy)}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.view{display:none;margin-top:14px}
+.view.active{display:block}
+
+/* layout & panels */
+.grid{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.panel h2{font-size:1.15rem;color:var(--navy);margin-bottom:4px}
+.panel .sub{color:var(--muted);font-size:.88rem;margin-bottom:14px}
+.sub-h{font-size:1rem;color:var(--navy);margin:16px 0 8px}
+.field{margin-bottom:12px}
+label{display:block;font-weight:700;font-size:.92rem;margin-bottom:4px;color:var(--navy)}
+input[type=text],input[type=date],input[type=month],input[type=search],input[type=number],select,textarea{
+  width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fbfcfe;color:var(--ink)}
+textarea{min-height:60px;resize:vertical}
+input[type=color]{width:56px;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-err{display:none;background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:9px 12px;font-size:.92rem;font-weight:600;margin-bottom:12px}
+.form-err.show{display:block}
+.btn-primary{width:100%;background:var(--navy);color:#fff;border:none;border-radius:10px;padding:11px;font-weight:800;font-size:1.02rem}
+.btn-primary:hover{background:var(--navy2)}
+.btn-ghost{width:100%;background:none;border:1px solid var(--line);border-radius:10px;padding:9px;font-weight:700;color:var(--navy);margin-top:8px;display:none}
+.btn-ghost.show{display:block}
+
+/* toolbar & cards */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.toolbar .search{flex:2 1 220px}
+.toolbar select{flex:1 1 150px;width:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;border-top:5px solid var(--ok)}
+.card.closed{opacity:.9}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lic{font-size:1.25rem;font-weight:800;color:var(--navy);word-break:break-all}
+.lic small{display:block;font-size:.8rem;color:var(--muted);font-weight:600}
+.badge{flex:none;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.85rem;color:#fff;max-width:60%;text-align:center}
+.rows{margin:12px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;font-size:.95rem}
+.rows .k{color:var(--muted);font-size:.82rem;font-weight:600}
+.rows .v{font-weight:700}
+.fromto{grid-column:1/-1;background:#f4f7fb;border-radius:10px;padding:8px 12px;font-weight:700}
+.fromto .arrow{color:var(--gold);font-weight:900;padding:0 4px}
+.bar{height:8px;background:#e6ecf3;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.bar-label{font-size:.82rem;color:var(--muted)}
+.notes{background:#fff8e1;border:1px solid #ecd28f;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.actions button{border:1px solid var(--line);background:#fbfcfe;border-radius:9px;padding:6px 14px;font-weight:700;color:var(--navy);min-height:40px}
+.actions button:hover{border-color:var(--gold)}
+.actions .danger{color:var(--bad)}
+.history{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.history.show{display:block}
+.history h4{margin:0 0 6px;font-size:.92rem;color:var(--navy)}
+.history ul{margin:0;padding-inline-start:18px;font-size:.9rem}
+.history li{margin:3px 0}
+.history .when{color:var(--muted);font-size:.82rem}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius);padding:42px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:1.2rem;font-weight:800;color:var(--navy);margin-bottom:6px}
+
+/* log */
+.log-head{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.log-head .field{min-width:200px}
+.log-count{font-weight:800;color:var(--navy);padding-bottom:10px}
+.log-list{display:flex;flex-direction:column;gap:9px}
+.log-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.log-item .type{font-weight:800;border-radius:999px;padding:2px 12px;font-size:.85rem;flex:none}
+.type.add{background:var(--ok-bg);color:var(--ok)}
+.type.renew{background:var(--warn-bg);color:var(--warn)}
+.type.close,.type.delete{background:var(--bad-bg);color:var(--bad)}
+.type.edit,.type.reopen{background:#e3ebf7;color:var(--navy)}
+.log-item .lic-no{font-weight:800;color:var(--navy)}
+.log-item .time{margin-inline-start:auto;color:var(--muted);font-size:.88rem}
+
+/* reports */
+.table-wrap{overflow-x:auto}
+.rep-table{width:100%;border-collapse:collapse}
+.rep-table th,.rep-table td{border-bottom:1px solid var(--line);padding:8px;text-align:right}
+.rep-table th{color:var(--navy);font-size:.92rem}
+.brow{display:flex;align-items:center;gap:10px;margin:9px 0}
+.blabel{min-width:150px;font-weight:700}
+.btrack{flex:1;height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.bfill{height:100%;border-radius:99px}
+.brow b{min-width:30px;text-align:left}
+.month-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.reason-list{margin:0;padding-inline-start:20px}
+
+/* settings */
+.set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.srow{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.srow > input[type=text]{flex:1 1 180px;width:auto}
+.srow.lvl input[type=number]{width:90px;flex:none}
+.srow label{margin:0;min-width:140px}
+.danger-s{background:none;border:1px solid #f2b8b2;color:var(--bad);border-radius:9px;padding:6px 12px;font-weight:700;min-height:40px}
+.add-row button,.logo-row button{background:var(--navy);color:#fff;border:none;border-radius:9px;padding:8px 14px;font-weight:700;min-height:40px}
+.logo-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logo-prev{width:64px;height:64px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px}
+
+/* backup */
+.backup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.backup-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.backup-card h3{color:var(--navy);margin-bottom:6px}
+.backup-card p{color:var(--muted);font-size:.93rem;margin:0 0 14px}
+.backup-card button{width:100%;border-radius:10px;padding:10px;font-weight:800;border:none}
+.b-gold{background:var(--gold);color:#231a02}
+.b-navy{background:var(--navy);color:#fff}
+.b-line{background:#fbfcfe;color:var(--navy);border:1px solid var(--line)!important}
+.storage-note{margin-top:14px;background:var(--warn-bg);border:1px solid #ecd28f;border-radius:var(--radius);padding:13px 18px;font-size:.95rem}
+
+/* modal & toast */
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,25,45,.55);z-index:50;align-items:center;justify-content:center;padding:16px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:22px;border-top:5px solid var(--gold)}
+.modal h3{color:var(--navy);font-size:1.2rem;margin-bottom:8px}
+.modal p{margin:0 0 14px}
+.modal .field{margin-bottom:12px}
+.modal-btns{display:flex;gap:10px;margin-top:6px}
+.modal-btns button{flex:1;border-radius:10px;padding:10px;font-weight:800;border:none}
+.m-confirm{background:var(--navy);color:#fff}
+.m-danger{background:var(--bad);color:#fff}
+.m-cancel{background:#eef2f7;color:var(--navy)}
+.toast{position:fixed;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;z-index:60;transition:transform .25s ease;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:.88rem;margin-top:30px}
+
+/* dark mode */
+body.dark{--bg:#0d1520;--card:#17222f;--ink:#e6edf5;--muted:#93a4b8;--line:#2a3a4d}
+body.dark header{background:linear-gradient(135deg,#0a1a2e,#10263f)}
+body.dark input[type=text],body.dark input[type=date],body.dark input[type=month],body.dark input[type=search],
+body.dark input[type=number],body.dark select,body.dark textarea,body.dark .actions button,body.dark .b-line,body.dark .tab{background:#101b27;color:var(--ink)}
+body.dark .tab.active,body.dark .btn-primary,body.dark .add-row button,body.dark .logo-row button{background:#2f5f94;color:#fff}
+body.dark .alert-box.bad{background:#3a1816;color:var(--ink)}
+body.dark .alert-box.warn,body.dark .storage-note{background:#3a2c0c;color:var(--ink);border-color:#6b5020}
+body.dark .notes{background:#2e2a14;color:var(--ink);border-color:#6b5020}
+body.dark .modal{background:#17222f;color:var(--ink)}
+body.dark .m-cancel{background:#101b27;color:var(--ink)}
+body.dark .rep-table th,body.dark .panel h2{color:#9dc0ea}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .head-in{flex-direction:column;align-items:stretch;text-align:center}
+  .brand{justify-content:center}
+  .head-title h1{font-size:1.45rem}
+}
+@media (max-width:520px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr 1fr}
+  .tab{flex:1;padding:8px 6px}
+}
+
+/* print: only the permit sheet */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:15mm}
+  body > *:not(#printArea){display:none!important}
+  #printArea{display:block!important;color:#000;direction:rtl;background:#fff;font-size:12pt}
+}
+.pdf-head{display:flex;align-items:center;gap:14px;border-bottom:3px solid #c9a227;padding-bottom:10px}
+.pdf-logo{width:70px;height:70px;object-fit:contain}
+.pdf-owner{flex:1}
+.pdf-date{font-size:10pt;color:#555}
+.pdf-title{font-size:18pt;margin:18px 0 10px}
+.pdf-table{width:100%;border-collapse:collapse}
+.pdf-table th,.pdf-table td{border:1px solid #888;padding:8px;text-align:right;vertical-align:top}
+.pdf-table th{width:32%;background:#eee}
+.pdf-sign{display:flex;justify-content:space-between;margin-top:50px;text-align:center}
+.pdf-sign > div{width:40%;border-top:1px solid #000;padding-top:6px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <img id="logoImg" class="logo" alt="" hidden>
+      <div class="head-title">
+        <h1>رخص الحفر</h1>
+        <div class="name" id="ownerName"></div>
+      </div>
+    </div>
+    <div class="head-side">
+      <div class="today" id="todayLabel"></div>
+      <div class="head-btns">
+        <button class="btn-h" id="notifyBtn" type="button">🔔 تفعيل التنبيهات</button>
+        <button class="btn-h" id="darkBtn" type="button">🌙 الوضع الداكن</button>
+      </div>
+      <div class="offline-note">يعمل بالربط السحابي المشترك + حفظ محلي احتياطي</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="how" aria-label="طريقة الاستخدام">
+    <b>طريقة الشغل:</b>
+    <span class="step"><span class="num">1</span> سجّل الدخول برقمك الوظيفي</span>
+    <span class="step"><span class="num">2</span> أضف أو حدّث رخص الحفر</span>
+    <span class="step"><span class="num">3</span> البيانات تتزامن لحظياً مع باقي الفريق</span>
+  </section>
+
+  <section class="alerts" id="alerts" aria-live="polite"></section>
+  <section class="stats" id="stats" aria-label="ملخص الرخص"></section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="permits" type="button">الرخص</button>
+    <button class="tab" data-view="archive" type="button">الأرشيف</button>
+    <button class="tab" data-view="log" type="button">سجل اليوم</button>
+    <button class="tab" data-view="reports" type="button">التقارير</button>
+    <button class="tab" data-view="settings" type="button">الإعدادات</button>
+    <button class="tab" data-view="backup" type="button">النسخ الاحتياطي</button>
+  </nav>
+
+  <!-- ===== permits ===== -->
+  <section class="view active" id="view-permits">
+    <div class="grid">
+      <div class="panel" id="formPanel">
+        <h2 id="formTitle">تسجيل رخصة جديدة</h2>
+        <div class="sub">املأ بيانات الرخصة كما هي مكتوبة فيها.</div>
+        <div class="form-err" id="formErr"></div>
+        <form id="permitForm" novalidate>
+          <div class="two">
+            <div class="field"><label for="fLicense">رقم الرخصة *</label><input type="text" id="fLicense" autocomplete="off" placeholder="مثال: 12345"></div>
+            <div class="field"><label for="fBranch">رقم الفرع *</label><input type="text" id="fBranch" autocomplete="off" placeholder="مثال: 7"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="fFrom">من *</label><input type="text" id="fFrom" autocomplete="off" placeholder="من أين يبدأ الحفر"></div>
+            <div class="field"><label for="fTo">إلى *</label><input type="text" id="fTo" autocomplete="off" placeholder="إلى أين ينتهي"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="fStart">تاريخ البداية *</label><input type="date" id="fStart"></div>
+            <div class="field"><label for="fEnd">تاريخ النهاية *</label><input type="date" id="fEnd"></div>
+          </div>
+          <div class="field">
+            <label for="fRegion">المنطقة *</label>
+            <input type="text" id="fRegion" list="regionList" autocomplete="off" placeholder="اكتب المنطقة أو اخترها">
+            <datalist id="regionList"></datalist>
+          </div>
+          <div class="field">
+            <label for="fNotes">ملحوظات</label>
+            <textarea id="fNotes" rows="2" placeholder="اختياري"></textarea>
+          </div>
+          <button class="btn-primary" id="submitBtn" type="submit">حفظ الرخصة</button>
+          <button class="btn-ghost" id="cancelEdit" type="button">إلغاء التعديل</button>
+        </form>
+      </div>
+
+      <div>
+        <div class="toolbar">
+          <input type="search" class="search" id="search" placeholder="ابحث برقم الرخصة أو الفرع أو من / إلى أو المنطقة أو الملحوظات…">
+          <select id="filterStatus" aria-label="تصفية بالحالة"></select>
+          <select id="filterRegion" aria-label="تصفية بالمنطقة"></select>
+        </div>
+        <div class="cards" id="list"></div>
+        <div class="empty" id="emptyState" style="display:none">
+          <div class="big" id="emptyTitle"></div>
+          <div id="emptyText"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== archive ===== -->
+  <section class="view" id="view-archive">
+    <div class="panel">
+      <h2>الأرشيف</h2>
+      <div class="sub">الرخص المغلقة محفوظة هنا. تقدر تعيد فتحها، أو تحذفها نهائياً.</div>
+      <div class="toolbar">
+        <input type="search" id="archSearch" class="search" placeholder="ابحث في الأرشيف…">
+        <span class="muted" id="archCount" style="align-self:center"></span>
+      </div>
+    </div>
+    <div class="cards" id="archiveList" style="margin-top:14px"></div>
+    <div class="empty" id="archiveEmpty" style="display:none">
+      <div class="big">الأرشيف فاضي</div>
+      <div>لما تغلق رخصة من تبويب الرخص هتظهر هنا.</div>
+    </div>
+  </section>
+
+  <!-- ===== daily log ===== -->
+  <section class="view" id="view-log">
+    <div class="log-head">
+      <div class="field"><label for="logDate">اختر التاريخ</label><input type="date" id="logDate"></div>
+      <div class="log-count" id="logCount"></div>
+    </div>
+    <div class="log-list" id="logList"></div>
+    <div class="empty" id="logEmpty" style="display:none">
+      <div class="big">لا حركات في هذا اليوم</div>
+      <div>أي رخصة تُضاف أو تُجدَّد أو تُغلق ستتسجل هنا بتاريخ يومها.</div>
+    </div>
+  </section>
+
+  <!-- ===== reports ===== -->
+  <section class="view" id="view-reports">
+    <div class="set-grid">
+      <div class="panel">
+        <h2>ملخص السارية حسب المنطقة</h2>
+        <div class="sub">الرخص غير المغلقة</div>
+        <div class="table-wrap"><table class="rep-table" id="repTable"></table></div>
+      </div>
+      <div class="panel">
+        <h2>توزيع الحالات</h2>
+        <div class="sub">الرخص غير المغلقة + الأرشيف</div>
+        <div id="repBars"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h2>التقرير الشهري</h2>
+      <div class="sub">اختر الشهر عشان تشوف اللي اتقفل واتعمل فيه</div>
+      <div class="field" style="max-width:240px"><label for="repMonth">الشهر</label><input type="month" id="repMonth"></div>
+      <div id="monthOut"></div>
+    </div>
+  </section>
+
+  <!-- ===== settings ===== -->
+  <section class="view" id="view-settings">
+    <div class="set-grid" id="settingsBody"></div>
+  </section>
+
+  <!-- ===== backup ===== -->
+  <section class="view" id="view-backup">
+    <div class="backup-grid">
+      <div class="backup-card">
+        <h3>تنزيل البرنامج نفسه</h3>
+        <p>ملف HTML واحد فيه البرنامج كاملاً. احفظه على الكمبيوتر أو التليفون وافتحه من المتصفح، ويعمل دون إنترنت نهائياً.</p>
+        <button class="b-gold" id="downloadApp2" type="button">⬇ تنزيل ملف البرنامج</button>
+      </div>
+      <div class="backup-card">
+        <h3>نسخة احتياطية من البيانات</h3>
+        <p>ملف فيه كل الرخص والسجل والإعدادات. احفظه عندك، ولو غيّرت الجهاز أو المتصفح استورده هنا فترجع بياناتك كما هي.</p>
+        <button class="b-navy" id="exportJson" type="button">تصدير نسخة احتياطية</button>
+      </div>
+      <div class="backup-card">
+        <h3>استيراد نسخة احتياطية</h3>
+        <p>اختر ملف النسخة الاحتياطية اللي صدّرته قبل كده، وهتسألك تستبدل البيانات الحالية ولا تدمجها معاها.</p>
+        <button class="b-line" id="importBtn" type="button">استيراد من ملف…</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+      <div class="backup-card">
+        <h3>استيراد من Excel (CSV)</h3>
+        <p>ارفع ملف CSV بنفس أعمدة جدول التصدير. الرخص الجديدة تُضاف، والموجودة (بنفس رقم الرخصة ورقم الفرع) تتحدث. لو عندك ملف Excel احفظه بصيغة CSV الأول.</p>
+        <button class="b-line" id="importCsvBtn" type="button">استيراد ملف CSV…</button>
+        <input type="file" id="importCsvFile" accept=".csv,text/csv" hidden>
+      </div>
+      <div class="backup-card">
+        <h3>تصدير جدول Excel</h3>
+        <p>جدول بكل الرخص وحالاتها والأيام المتبقية، يفتح في Excel للمراجعة أو الإرسال.</p>
+        <button class="b-line" id="exportCsv" type="button">تصدير Excel ‏(CSV)</button>
+      </div>
+      <div class="backup-card">
+        <h3>تنزيل الصفحة كملف واحد</h3>
+        <p>لو عايز نسخة من البرنامج نفسه ومعاها بياناتك الحالية، احفظها بالزرار ده.</p>
+        <button class="b-gold" id="downloadApp" type="button">⬇ تنزيل البرنامج كملف واحد</button>
+      </div>
+    </div>
+    <div class="storage-note" id="storageStatus" role="status" aria-live="polite">
+      <b>حالة الحفظ:</b> جارٍ فحص إمكانية الحفظ على هذا الجهاز…
+      <div style="margin-top:6px">البيانات تتحفظ داخل المتصفح فقط. صدّر نسخة احتياطية دورياً، ولا تمسح بيانات المتصفح.</div>
+    </div>
+  </section>
+
+  <footer>رخص الحفر · <span id="footerName"></span></footer>
+</div>
+
+<!-- confirm -->
+<div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmText"></p>
+    <div class="modal-btns">
+      <button class="m-confirm" id="confirmYes" type="button">نعم</button>
+      <button class="m-confirm" id="confirmMerge" type="button" style="display:none;background:#177245">دمج البيانات</button>
+      <button class="m-cancel" id="confirmNo" type="button">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- close (choose reason) -->
+<div class="overlay" id="closeOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="closeTitle"></h3>
+    <p>اختر سبب الإغلاق، والرخصة هتنتقل للأرشيف.</p>
+    <div class="field">
+      <label for="closeReasonSel">سبب الإغلاق *</label>
+      <select id="closeReasonSel"></select>
+    </div>
+    <div class="modal-btns">
+      <button class="m-confirm" id="closeYes" type="button">إغلاق وتحويل للأرشيف</button>
+      <button class="m-cancel" id="closeNo" type="button">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- renew -->
+<div class="overlay" id="renewOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="renewTitle">تجديد رخصة</h3>
+    <p id="renewText"></p>
+    <div class="form-err" id="renewErr"></div>
+    <div class="field"><label for="rStart">تاريخ بداية التجديد *</label><input type="date" id="rStart"></div>
+    <div class="field"><label for="rEnd">تاريخ نهاية التجديد *</label><input type="date" id="rEnd"></div>
+    <div class="modal-btns">
+      <button class="m-confirm" id="renewYes" type="button">حفظ التجديد</button>
+      <button class="m-cancel" id="renewNo" type="button">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea" aria-hidden="true"></div>
+
+<script>
+"use strict";
+var KEY = "rkhs-lhfr-offline-v1";
+var DAY = 86400000;
+var HEX = /^#[0-9a-f]{6}$/i;
+var LOG_TYPES = ["add","renew","close","reopen","edit","delete"];
+var LOG_LABELS = { add:"إضافة", renew:"تجديد", close:"إغلاق", reopen:"إعادة فتح", edit:"تعديل", delete:"حذف" };
+var COLOR_KEYS = ["primary","accent","ok","expired","closed"];
+var COLOR_LABELS = { primary:"لون الهيدر والأزرار", accent:"اللون الذهبي (التمييز)", ok:"لون السارية", expired:"لون المنتهية", closed:"لون الأرشيف" };
+
+function defaultSettings(){
+  return {
+    owner: "م/ محمد صلاح مليجي",
+    logo: "",
+    regions: ["الشمالية","الغربية","الوسطى"],
+    levels: [
+      { id:"l1", name:"تنتهي خلال يوم", days:1, color:"#b42318" },
+      { id:"l2", name:"تنتهي خلال 3 أيام", days:3, color:"#d9730d" },
+      { id:"l3", name:"تنتهي خلال 7 أيام", days:7, color:"#c9a227" }
+    ],
+    reasons: ["تم التنفيذ","ملغاة"],
+    colors: { primary:"#0f2a4a", accent:"#c9a227", ok:"#177245", expired:"#b42318", closed:"#5b6b7d" }
+  };
+}
+
+var state = { permits: [], log: [], settings: defaultSettings() };
+var editingId = null, renewingId = null, closingId = null, confirmCallback = null;
+var openHistory = {};
+var currentEmp = "";
+var cloudSyncLock = false;
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function toWestern(s){
+  return String(s == null ? "" : s)
+    .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+    .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); });
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function dateKey(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function todayKey(){ return dateKey(new Date()); }
+function parseDate(key){
+  if(!key) return null;
+  var p = key.split("-");
+  return new Date(+p[0], +p[1]-1, +p[2]);
+}
+function fmtDate(key){
+  var d = parseDate(key);
+  if(!d) return "غير مسجل";
+  return pad(d.getDate()) + "/" + pad(d.getMonth()+1) + "/" + d.getFullYear();
+}
+function fmtWhen(iso){
+  var d = new Date(iso);
+  return fmtDate(dateKey(d)) + " — " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function cleanStr(v){ return v == null ? "" : String(v); }
+function cleanDate(v){ return /^\d{4}-\d{2}-\d{2}$/.test(cleanStr(v)) ? cleanStr(v) : ""; }
+function isObj(o){ return !!o && typeof o === "object"; }
+function closedOn(p){ return p.closedAt || p.updatedAt || ""; }
+function closedKey(p){ var iso = closedOn(p); return iso ? dateKey(new Date(iso)) : ""; }
+function searchText(p){ return [p.licenseNo,p.branch,p.from,p.to,p.region,p.notes,p.closeReason].join(" ").toLowerCase(); }
+function dayWord(n){
+  if(n === 0) return "اليوم";
+  if(n === 1) return "يوم واحد";
+  if(n === 2) return "يومين";
+  if(n <= 10) return n + " أيام";
+  return n + " يوماً";
+}
+function withEmp(detail){
+  return currentEmp ? detail + " (مستخدم: " + currentEmp + ")" : detail;
+}
+
+/* ---------- settings ---------- */
+function uniqueList(arr, fallback){
+  if(!Array.isArray(arr)) return fallback.slice();
+  var seen = {}, out = [];
+  arr.forEach(function(x){
+    var t = cleanStr(x).trim();
+    if(t && !seen[t]){ seen[t] = true; out.push(t); }
+  });
+  return out;
+}
+function sanitizeSettings(raw){
+  var d = defaultSettings();
+  if(!isObj(raw)) return d;
+  var out = {};
+  out.owner = cleanStr(raw.owner).trim() || d.owner;
+  out.logo = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(cleanStr(raw.logo)) ? cleanStr(raw.logo) : "";
+  out.regions = uniqueList(raw.regions, d.regions);
+  out.reasons = uniqueList(raw.reasons, d.reasons);
+  out.levels = (Array.isArray(raw.levels) ? raw.levels : d.levels).map(function(l){
+    if(!isObj(l)) return null;
+    var name = cleanStr(l.name).trim(), days = Math.floor(Number(l.days));
+    if(!name || !(days >= 0)) return null;
+    return { id: cleanStr(l.id) || uid(), name: name, days: days, color: HEX.test(l.color) ? l.color : "#c9a227" };
+  }).filter(Boolean);
+  out.colors = {};
+  COLOR_KEYS.forEach(function(k){
+    out.colors[k] = isObj(raw.colors) && HEX.test(raw.colors[k]) ? raw.colors[k] : d.colors[k];
+  });
+  return out;
+}
+function levelsAsc(){
+  return state.settings.levels.slice().sort(function(a,b){ return a.days - b.days; });
+}
+function regionsAll(){
+  var out = state.settings.regions.slice();
+  state.permits.forEach(function(p){ if(p.region && out.indexOf(p.region) === -1) out.push(p.region); });
+  return out;
+}
+function ensureRegion(name){
+  if(name && state.settings.regions.indexOf(name) === -1) state.settings.regions.push(name);
+}
+function applyColors(){
+  var c = state.settings.colors, st = document.documentElement.style;
+  st.setProperty("--navy", c.primary);
+  st.setProperty("--navy2", c.primary);
+  st.setProperty("--gold", c.accent);
+  st.setProperty("--ok", c.ok);
+  st.setProperty("--bad", c.expired);
+  st.setProperty("--closed", c.closed);
+}
+
+/* ---------- permits ---------- */
+function sanitizePermit(p){
+  if(!isObj(p)) return null;
+  var out = {
+    id: cleanStr(p.id) || uid(),
+    licenseNo: cleanStr(p.licenseNo).trim(), branch: cleanStr(p.branch).trim(),
+    from: cleanStr(p.from).trim(), to: cleanStr(p.to).trim(),
+    start: cleanDate(p.start), end: cleanDate(p.end),
+    region: cleanStr(p.region).trim(), notes: cleanStr(p.notes).trim(),
+    status: p.status === "closed" ? "closed" : "active",
+    closedAt: cleanStr(p.closedAt), closeReason: cleanStr(p.closeReason),
+    history: [], createdAt: cleanStr(p.createdAt), updatedAt: cleanStr(p.updatedAt)
+  };
+  if(!out.licenseNo || !out.start || !out.end) return null;
+  if(Array.isArray(p.history)){
+    out.history = p.history.filter(isObj).map(function(h){
+      return { at: cleanStr(h.at), type: cleanStr(h.type), detail: cleanStr(h.detail) };
+    });
+  }
+  return out;
+}
+function sanitizeLogEntry(e){
+  if(!isObj(e)) return null;
+  var date = cleanDate(e.date);
+  if(!date) return null;
+  return { id: cleanStr(e.id) || uid(), at: cleanStr(e.at), date: date,
+    type: LOG_TYPES.indexOf(e.type) !== -1 ? e.type : "edit",
+    licenseNo: cleanStr(e.licenseNo), detail: cleanStr(e.detail) };
+}
+function sanitizeAll(permits, log, settings){
+  return {
+    permits: (Array.isArray(permits) ? permits : []).map(sanitizePermit).filter(Boolean),
+    log: (Array.isArray(log) ? log : []).map(sanitizeLogEntry).filter(Boolean),
+    settings: sanitizeSettings(settings)
+  };
+}
+function daysLeft(p){
+  var end = parseDate(p.end), now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((end - today) / DAY);
+}
+function statusInfo(p){
+  var c = state.settings.colors;
+  if(p.status === "closed"){
+    return { key:"closed", label:"مغلقة" + (p.closeReason ? " — " + p.closeReason : ""), color:c.closed };
+  }
+  var d = daysLeft(p);
+  if(d < 0) return { key:"expired", label:"منتهية منذ " + dayWord(Math.abs(d)), color:c.expired };
+  var lv = null;
+  levelsAsc().some(function(l){ if(d <= l.days){ lv = l; return true; } return false; });
+  if(lv) return { key:lv.id, label: lv.name + "، متبقي " + dayWord(d), color: lv.color, level: lv };
+  return { key:"ok", label:"سارية، متبقي " + dayWord(d), color:c.ok };
+}
+function activeCount(){ return state.permits.filter(function(p){ return p.status !== "closed"; }).length; }
+function findPermit(id){
+  for(var i = 0; i < state.permits.length; i++) if(state.permits[i].id === id) return state.permits[i];
+  return null;
+}
+function describe(p){
+  return "فرع " + p.branch + " — من " + p.from + " إلى " + p.to + " — " + p.region +
+    " — من " + fmtDate(p.start) + " إلى " + fmtDate(p.end);
+}
+function addLog(type, licenseNo, detail){
+  var now = new Date();
+  state.log.unshift({ id: uid(), at: now.toISOString(), date: dateKey(now), type: type, licenseNo: licenseNo, detail: withEmp(detail) });
+}
+function addHistory(p, type, detail){
+  if(!Array.isArray(p.history)) p.history = [];
+  p.history.unshift({ at: new Date().toISOString(), type: type, detail: withEmp(detail) });
+}
+
+/* ---------- storage & cloud sync ---------- */
+var storageOk = false;
+function setStorageStatus(ok, detail){
+  storageOk = !!ok;
+  var box = $("storageStatus");
+  if(ok){
+    box.style.background = "#e2f2e8"; box.style.borderColor = "#9bc9aa";
+    box.innerHTML = "<b>حالة الحفظ: تعمل بنجاح ✓</b><div style=\"margin-top:6px\">بيانات الرخص تُحفظ على السحابة وتُنسخ احتياطياً على هذا الجهاز. صدّر نسخة احتياطية دورياً.</div>";
+  }else{
+    box.style.background = "#fde7e4"; box.style.borderColor = "#e6aaa5";
+    box.innerHTML = "<b>تحذير: الحفظ المحلي غير متاح ✕</b><div style=\"margin-top:6px\">" + esc(detail || "المتصفح منع التخزين") + "</div>";
+  }
+}
+function load(){
+  try{
+    var probe = KEY + "-probe";
+    localStorage.setItem(probe, "1");
+    localStorage.removeItem(probe);
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var data;
+      try{ data = JSON.parse(raw); }
+      catch(parseErr){
+        localStorage.setItem(KEY + "-corrupt-" + Date.now(), raw);
+        toast("بيانات الحفظ السابقة تالفة، وحُفظت لك نسخة منها على المتصفح.");
+        data = null;
+      }
+      if(data) state = sanitizeAll(data.permits, data.log, data.settings);
+    }
+    setStorageStatus(true);
+  }catch(e){
+    setStorageStatus(false, "تعذر الوصول إلى مساحة التخزين: " + (e && e.message ? e.message : e));
+  }
+}
+function pushCloud(){
+  if(cloudSyncLock) return;
+  if(window.parent && window.parent !== window){
+    try{ window.parent.postMessage({ type: "SAVE_CLOUD", payload: state }, "*"); }catch(e){}
+  }
+}
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(state));
+    setStorageStatus(true);
+    pushCloud();
+    return true;
+  }catch(e){
+    setStorageStatus(false, "فشل حفظ البيانات: " + (e && e.message ? e.message : e));
+    pushCloud();
+    toast("لم تُحفظ البيانات محلياً. صدّر نسخة احتياطية فوراً.");
+    return false;
+  }
+}
+function notifySaved(message, ok){
+  toast(ok ? message : "تم الإرسال للسحابة ولكن تعذر الحفظ المحلي على المتصفح.");
+}
+function persist(){ save(); applyColors(); renderHeader(); render(); renderSettings(); }
+
+window.addEventListener("message", function(ev){
+  var data = ev && ev.data;
+  if(!data || data.type !== "CLOUD_SYNC") return;
+  if(data.emp) currentEmp = String(data.emp);
+  cloudSyncLock = true;
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var parsed = JSON.parse(raw);
+      if(parsed && (Array.isArray(parsed.permits) || isObj(parsed.settings))){
+        state = sanitizeAll(parsed.permits, parsed.log, parsed.settings);
+        applyColors();
+        renderHeader();
+        render();
+        renderSettings();
+      }
+    }
+  }catch(e){}
+  cloudSyncLock = false;
+});
+
+/* ---------- ui helpers ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function askConfirm(title, text, yesLabel, danger, cb){
+  $("confirmTitle").textContent = title;
+  $("confirmText").textContent = text;
+  var yes = $("confirmYes");
+  yes.textContent = yesLabel;
+  yes.className = danger ? "m-danger" : "m-confirm";
+  confirmCallback = cb;
+  $("confirmMerge").style.display = "none";
+  $("confirmOverlay").classList.add("show");
+}
+function btn(act, id, label, cls){
+  return '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + ' data-act="' + act + '" data-id="' + esc(id) + '">' + label + '</button>';
+}
+function cell(k, v){ return '<div><div class="k">' + k + '</div><div class="v">' + esc(v) + '</div></div>'; }
+function historyHtml(p){
+  var rows = (p.history || []).map(function(h){
+    return "<li><b>" + esc(h.type) + "</b> — " + esc(h.detail) + ' <span class="when">(' + fmtWhen(h.at) + ")</span></li>";
+  }).join("");
+  return '<div class="history show"><h4>سجل الرخصة</h4><ul>' + (rows || "<li>لا حركات مسجلة</li>") + "</ul></div>";
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  renderToday(); renderHeader(); renderAlerts(); renderStats(); renderFilters();
+  renderList(); renderArchive(); renderLog(); renderReports(); checkNotifications();
+}
+function renderToday(){
+  var days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var now = new Date();
+  $("todayLabel").textContent = days[now.getDay()] + " " + fmtDate(todayKey());
+}
+function renderHeader(){
+  var S = state.settings, img = $("logoImg");
+  $("ownerName").textContent = S.owner;
+  $("footerName").textContent = S.owner;
+  if(S.logo){ img.src = S.logo; img.hidden = false; }
+  else { img.removeAttribute("src"); img.hidden = true; }
+}
+function renderAlerts(){
+  var box = $("alerts");
+  var act = state.permits.filter(function(p){ return p.status !== "closed"; });
+  var expired = act.filter(function(p){ return statusInfo(p).key === "expired"; })
+    .sort(function(a,b){ return daysLeft(a) - daysLeft(b); });
+  var soon = act.filter(function(p){ var k = statusInfo(p).key; return k !== "ok" && k !== "expired"; })
+    .sort(function(a,b){ return daysLeft(a) - daysLeft(b); });
+  if(!expired.length && !soon.length){ box.className = "alerts"; box.innerHTML = ""; return; }
+  var item = function(p){
+    return "<li>رخصة <b>" + esc(p.licenseNo) + "</b> — فرع " + esc(p.branch) + " — " + esc(p.from) + " ← " + esc(p.to) +
+      " — " + esc(statusInfo(p).label) + ' <button class="link" data-goto="' + esc(p.id) + '">عرضها</button></li>';
+  };
+  var html = "";
+  if(expired.length) html += '<div class="alert-box bad"><h3>⛔ رخص منتهية (' + expired.length + ')</h3><ul>' + expired.map(item).join("") + "</ul></div>";
+  if(soon.length) html += '<div class="alert-box warn"><h3>⚠ رخص قربت تنتهي (' + soon.length + ')</h3><ul>' + soon.map(item).join("") + "</ul></div>";
+  box.className = "alerts show";
+  box.innerHTML = html;
+}
+function renderStats(){
+  var c = { total: state.permits.length, ok:0, warn:0, bad:0, closed:0 };
+  state.permits.forEach(function(p){
+    var k = statusInfo(p).key;
+    if(k === "closed") c.closed++;
+    else if(k === "expired") c.bad++;
+    else if(k === "ok") c.ok++;
+    else c.warn++;
+  });
+  var stat = function(n, l, cls){ return '<div class="stat ' + cls + '"><div class="n">' + n + '</div><div class="l">' + l + "</div></div>"; };
+  $("stats").innerHTML = stat(c.total,"إجمالي الرخص","") + stat(c.ok,"سارية","ok") +
+    stat(c.warn,"في مستويات الإنذار","warn") + stat(c.bad,"منتهية","bad") + stat(c.closed,"في الأرشيف","closed");
+}
+function renderFilters(){
+  var fs = $("filterStatus"), cur = fs.value;
+  var opts = [["all","كل الحالات"],["ok","سارية"],["expired","منتهية"]];
+  levelsAsc().forEach(function(l){ opts.push([l.id, l.name]); });
+  fs.innerHTML = opts.map(function(o){ return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + "</option>"; }).join("");
+  fs.value = opts.some(function(o){ return o[0] === cur; }) ? cur : "all";
+
+  var rg = $("filterRegion"), rcur = rg.value, regs = regionsAll();
+  rg.innerHTML = '<option value="all">كل المناطق</option>' + regs.map(function(r){ return '<option value="' + esc(r) + '">' + esc(r) + "</option>"; }).join("");
+  rg.value = regs.indexOf(rcur) !== -1 ? rcur : "all";
+
+  $("regionList").innerHTML = regs.map(function(r){ return '<option value="' + esc(r) + '"></option>'; }).join("");
+}
+function filteredActive(){
+  var q = $("search").value.trim().toLowerCase(), st = $("filterStatus").value, rg = $("filterRegion").value;
+  return state.permits.filter(function(p){
+    if(p.status === "closed") return false;
+    if(st !== "all" && statusInfo(p).key !== st) return false;
+    if(rg !== "all" && p.region !== rg) return false;
+    return !q || searchText(p).indexOf(q) !== -1;
+  }).sort(function(a,b){ return daysLeft(a) - daysLeft(b) || (a.end || "").localeCompare(b.end || ""); });
+}
+function cardHtml(p){
+  var info = statusInfo(p);
+  var start = parseDate(p.start), end = parseDate(p.end), pct = 0;
+  if(start && end && end > start){
+    pct = Math.min(100, Math.max(0, Math.round((Date.now() - start.getTime()) / (end.getTime() - start.getTime()) * 100)));
+  } else if(daysLeft(p) < 0) pct = 100;
+  return '<article class="card" data-card="' + esc(p.id) + '" style="border-top-color:' + info.color + '">' +
+    '<div class="card-top"><div class="lic"><small>رقم الرخصة</small>' + esc(p.licenseNo) + "</div>" +
+    '<span class="badge" style="background:' + info.color + '">' + esc(info.label) + "</span></div>" +
+    '<div class="rows"><div class="fromto">من: ' + esc(p.from) + '<span class="arrow">←</span>إلى: ' + esc(p.to) + "</div>" +
+    cell("رقم الفرع", p.branch) + cell("المنطقة", p.region) + cell("تاريخ البداية", fmtDate(p.start)) + cell("تاريخ النهاية", fmtDate(p.end)) + "</div>" +
+    (p.notes ? '<div class="notes"><b>ملحوظات:</b> ' + esc(p.notes) + "</div>" : "") +
+    '<div class="bar"><i style="width:' + pct + "%;background:" + info.color + '"></i></div>' +
+    '<div class="bar-label">انقضى ' + pct + "% من مدة الرخصة</div>" +
+    '<div class="actions">' + btn("renew", p.id, "تجديد") + btn("edit", p.id, "تعديل") + btn("close", p.id, "إغلاق") +
+    btn("wa", p.id, "واتساب") + btn("pdf", p.id, "PDF") + btn("history", p.id, "السجل") + "</div>" +
+    (openHistory[p.id] ? historyHtml(p) : "") + "</article>";
+}
+function renderList(){
+  var items = filteredActive(), list = $("list"), empty = $("emptyState");
+  if(!items.length){
+    list.innerHTML = "";
+    empty.style.display = "block";
+    if(activeCount()){
+      $("emptyTitle").textContent = "لا نتائج مطابقة";
+      $("emptyText").textContent = "غيّر كلمة البحث أو الفلاتر لعرض باقي الرخص.";
+    } else {
+      $("emptyTitle").textContent = "لا توجد رخص سارية";
+      $("emptyText").textContent = "سجّل رخصة من النموذج، وستظهر هنا بعدّاد أيامها وتنبيهاتها.";
+    }
+    return;
+  }
+  empty.style.display = "none";
+  list.innerHTML = items.map(cardHtml).join("");
+}
+function archiveHtml(p){
+  var c = state.settings.colors, cd = closedKey(p);
+  return '<article class="card closed" data-card="' + esc(p.id) + '" style="border-top-color:' + c.closed + '">' +
+    '<div class="card-top"><div class="lic"><small>رقم الرخصة</small>' + esc(p.licenseNo) + "</div>" +
+    '<span class="badge" style="background:' + c.closed + '">مغلقة</span></div>' +
+    '<div class="rows"><div class="fromto">من: ' + esc(p.from) + '<span class="arrow">←</span>إلى: ' + esc(p.to) + "</div>" +
+    cell("رقم الفرع", p.branch) + cell("المنطقة", p.region) +
+    cell("تاريخ الإغلاق", cd ? fmtDate(cd) : "غير مسجل") + cell("سبب الإغلاق", p.closeReason || "—") + "</div>" +
+    '<div class="actions">' + btn("reopen", p.id, "إعادة فتح") + btn("history", p.id, "السجل") + btn("purge", p.id, "حذف نهائي", "danger") + "</div>" +
+    (openHistory[p.id] ? historyHtml(p) : "") + "</article>";
+}
+function renderArchive(){
+  var q = $("archSearch").value.trim().toLowerCase();
+  var items = state.permits.filter(function(p){
+    return p.status === "closed" && (!q || searchText(p).indexOf(q) !== -1);
+  }).sort(function(a,b){ return closedOn(b).localeCompare(closedOn(a)); });
+  $("archiveList").innerHTML = items.map(archiveHtml).join("");
+  $("archiveEmpty").style.display = items.length ? "none" : "block";
+  $("archCount").textContent = items.length ? items.length + " رخصة في الأرشيف" : "";
+}
+function renderLog(){
+  var date = $("logDate").value || todayKey();
+  var items = state.log.filter(function(e){ return e.date === date; });
+  $("logCount").textContent = items.length ? items.length + (items.length === 1 ? " حركة" : " حركات") + " في " + fmtDate(date) : "";
+  $("logEmpty").style.display = items.length ? "none" : "block";
+  $("logList").innerHTML = items.map(function(e){
+    var d = new Date(e.at), t = LOG_LABELS[e.type] ? e.type : "edit";
+    return '<div class="log-item"><span class="type ' + t + '">' + LOG_LABELS[t] + '</span><span class="lic-no">رخصة ' +
+      esc(e.licenseNo) + '</span><span class="detail">' + esc(e.detail) + '</span><span class="time">' +
+      pad(d.getHours()) + ":" + pad(d.getMinutes()) + "</span></div>";
+  }).join("");
+}
+function renderReports(){
+  var regs = {};
+  state.permits.forEach(function(p){
+    if(p.status === "closed") return;
+    var r = p.region || "غير محددة", k = statusInfo(p).key;
+    regs[r] = regs[r] || { total:0, ok:0, warn:0, bad:0 };
+    regs[r].total++;
+    if(k === "ok") regs[r].ok++; else if(k === "expired") regs[r].bad++; else regs[r].warn++;
+  });
+  var names = Object.keys(regs).sort();
+  $("repTable").innerHTML = !names.length ? "<tr><td>لا توجد رخص سارية بعد</td></tr>" :
+    "<tr><th>المنطقة</th><th>الإجمالي</th><th>سارية</th><th>في مستويات الإنذار</th><th>منتهية</th></tr>" +
+    names.map(function(n){
+      var c = regs[n];
+      return "<tr><td>" + esc(n) + "</td><td>" + c.total + "</td><td>" + c.ok + "</td><td>" + c.warn + "</td><td>" + c.bad + "</td></tr>";
+    }).join("");
+
+  var counts = { ok:0, expired:0, closed:0 };
+  var levelRows = levelsAsc().map(function(l){ return { id:l.id, name:l.name, color:l.color, n:0 }; });
+  state.permits.forEach(function(p){
+    var info = statusInfo(p);
+    if(info.key === "ok") counts.ok++;
+    else if(info.key === "expired") counts.expired++;
+    else if(info.key === "closed") counts.closed++;
+    else levelRows.forEach(function(r){ if(r.id === info.key) r.n++; });
+  });
+  var rows = [{ name:"سارية", color:state.settings.colors.ok, n:counts.ok }]
+    .concat(levelRows)
+    .concat([{ name:"منتهية", color:state.settings.colors.expired, n:counts.expired },
+             { name:"مغلقة (الأرشيف)", color:state.settings.colors.closed, n:counts.closed }]);
+  var max = Math.max.apply(null, [1].concat(rows.map(function(r){ return r.n; })));
+  $("repBars").innerHTML = rows.map(function(r){
+    return '<div class="brow"><span class="blabel">' + esc(r.name) + '</span><div class="btrack"><div class="bfill" style="background:' +
+      r.color + ";width:" + Math.round(r.n / max * 100) + '%"></div></div><b>' + r.n + "</b></div>";
+  }).join("");
+  renderMonthly();
+}
+function renderMonthly(){
+  var ym = $("repMonth").value || todayKey().slice(0,7);
+  var monthOf = function(iso){ return iso ? dateKey(new Date(iso)).slice(0,7) : ""; };
+  var closed = state.permits.filter(function(p){ return p.status === "closed" && monthOf(closedOn(p)) === ym; })
+    .sort(function(a,b){ return closedOn(a).localeCompare(closedOn(b)); });
+  var byReason = {};
+  closed.forEach(function(p){ var r = p.closeReason || "بدون سبب"; byReason[r] = (byReason[r] || 0) + 1; });
+  var expiredNotClosed = state.permits.filter(function(p){
+    return p.status !== "closed" && (p.end || "").slice(0,7) === ym && daysLeft(p) < 0;
+  }).length;
+  var added = state.log.filter(function(e){ return e.type === "add" && e.date.slice(0,7) === ym; }).length;
+  var renewed = state.log.filter(function(e){ return e.type === "renew" && e.date.slice(0,7) === ym; }).length;
+  var stat = function(n, l, cls){ return '<div class="stat ' + cls + '"><div class="n">' + n + '</div><div class="l">' + l + "</div></div>"; };
+  var reasonsHtml = Object.keys(byReason).map(function(r){ return "<li>" + esc(r) + ": <b>" + byReason[r] + "</b></li>"; }).join("")
+    || "<li>لا توجد إغلاقات في هذا الشهر</li>";
+  var rowsHtml = closed.map(function(p){
+    return "<tr><td>" + esc(p.licenseNo) + "</td><td>" + esc(p.branch) + "</td><td>" + esc(p.region) + "</td><td>" +
+      esc(p.closeReason || "—") + "</td><td>" + fmtDate(closedKey(p)) + "</td></tr>";
+  }).join("");
+  $("monthOut").innerHTML =
+    '<div class="month-stats">' + stat(closed.length, "رخص مغلقة", "closed") + stat(expiredNotClosed, "انتهت ولم تُقفل", "bad") +
+    stat(added, "رخص جديدة", "ok") + stat(renewed, "تجديدات", "warn") + "</div>" +
+    '<h3 class="sub-h">الإغلاقات حسب السبب</h3><ul class="reason-list">' + reasonsHtml + "</ul>" +
+    '<h3 class="sub-h">تفاصيل الرخص المغلقة</h3><div class="table-wrap"><table class="rep-table">' +
+    "<tr><th>رقم الرخصة</th><th>الفرع</th><th>المنطقة</th><th>السبب</th><th>تاريخ الإغلاق</th></tr>" +
+    (rowsHtml || '<tr><td colspan="5">لا يوجد</td></tr>') + "</table></div>";
+}
+
+/* ---------- settings page ---------- */
+function renderSettings(){
+  var S = state.settings;
+  var regionsRows = S.regions.map(function(r, i){
+    return '<div class="srow"><input type="text" value="' + esc(r) + '" data-set="region" data-i="' + i + '">' +
+      '<button type="button" class="danger-s" data-act="reg-del" data-i="' + i + '">حذف</button></div>';
+  }).join("") || '<div class="muted">لا توجد مناطق</div>';
+  var levelRows = S.levels.map(function(l, i){
+    return '<div class="srow lvl"><input type="text" value="' + esc(l.name) + '" data-set="lvl-name" data-i="' + i + '">' +
+      '<input type="number" min="0" step="1" value="' + l.days + '" data-set="lvl-days" data-i="' + i + '"><span class="muted">يوم</span>' +
+      '<input type="color" value="' + l.color + '" data-set="lvl-color" data-i="' + i + '">' +
+      '<button type="button" class="danger-s" data-act="lvl-del" data-i="' + i + '">حذف</button></div>';
+  }).join("") || '<div class="muted">لا توجد مستويات. كل الرخص السارية هتبقى "سارية".</div>';
+  var reasonRows = S.reasons.map(function(r, i){
+    return '<div class="srow"><input type="text" value="' + esc(r) + '" data-set="reason" data-i="' + i + '">' +
+      '<button type="button" class="danger-s" data-act="rsn-del" data-i="' + i + '">حذف</button></div>';
+  }).join("") || '<div class="muted">لا توجد أسباب. لازم تضيف سبب قبل ما تقدر تغلق رخصة.</div>';
+  var colorRows = COLOR_KEYS.map(function(k){
+    return '<div class="srow"><label>' + COLOR_LABELS[k] + '</label><input type="color" value="' + S.colors[k] +
+      '" data-set="color" data-key="' + k + '"></div>';
+  }).join("");
+
+  $("settingsBody").innerHTML =
+    '<div class="panel"><h2>البيانات والشعار</h2><div class="sub">الاسم والشعار بيظهروا في الهيدر وملف PDF</div>' +
+    '<div class="srow"><label>الاسم</label><input type="text" value="' + esc(S.owner) + '" data-set="owner"></div>' +
+    '<div class="logo-row" style="margin-top:10px">' +
+      (S.logo ? '<img class="logo-prev" src="' + S.logo + '" alt="">' : '<span class="muted">لا يوجد شعار</span>') +
+      '<button type="button" data-act="logo-pick">رفع شعار</button>' +
+      (S.logo ? '<button type="button" class="danger-s" data-act="logo-del">حذف الشعار</button>' : "") +
+      '<input type="file" id="logoFile" accept="image/*" hidden></div></div>' +
+    '<div class="panel"><h2>المناطق</h2><div class="sub">اكتب اسم المنطقة عشان تعدّله. مش هتقدر تحذف منطقة فيها رخص.</div>' +
+    regionsRows +
+    '<div class="srow add-row"><input type="text" id="newRegion" placeholder="اسم منطقة جديدة"><button type="button" data-act="reg-add">إضافة</button></div></div>' +
+    '<div class="panel"><h2>مستويات الإنذار</h2><div class="sub">كل مستوى يبدأ قبل الانتهاء بعدد الأيام ده. الرخصة بتاخد أقرب مستوى ينطبق عليها.</div>' +
+    levelRows +
+    '<div class="srow add-row"><button type="button" data-act="lvl-add">إضافة مستوى</button></div></div>' +
+    '<div class="panel"><h2>أسباب الإغلاق</h2><div class="sub">الأسباب اللي بتظهر لما تقفل رخصة. الرخص المغلقة قبل كده بتحتفظ بسببها.</div>' +
+    reasonRows +
+    '<div class="srow add-row"><input type="text" id="newReason" placeholder="سبب جديد"><button type="button" data-act="rsn-add">إضافة</button></div></div>' +
+    '<div class="panel"><h2>الألوان</h2><div class="sub">الألوان بتتطبق فوراً وبتتحفظ على الجهاز</div>' +
+    colorRows +
+    '<div class="srow add-row"><button type="button" data-act="colors-reset">إعادة الألوان الافتراضية</button></div></div>';
+}
+function renameRegion(i, value){
+  var S = state.settings, old = S.regions[i], nv = value.trim();
+  if(!nv){ toast("اكتب اسم المنطقة"); renderSettings(); return; }
+  if(nv !== old && S.regions.indexOf(nv) !== -1){ toast("المنطقة دي موجودة"); renderSettings(); return; }
+  S.regions[i] = nv;
+  state.permits.forEach(function(p){ if(p.region === old) p.region = nv; });
+}
+function onLogoFile(f){
+  if(!/^image\//.test(f.type)){ toast("اختر ملف صورة"); return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 256, r = Math.min(1, max / Math.max(img.width, img.height));
+      var c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * r));
+      c.height = Math.max(1, Math.round(img.height * r));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      state.settings.logo = c.toDataURL("image/png");
+      persist();
+      toast("اتحفظ الشعار");
+    };
+    img.onerror = function(){ toast("تعذر قراءة الصورة"); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+}
+
+/* ---------- actions ---------- */
+function handleAction(act, id){
+  var p = findPermit(id);
+  if(!p) return;
+  if(act === "pdf") printPermit(p);
+  else if(act === "wa") shareWhatsApp(p);
+  else if(act === "history"){ openHistory[id] = !openHistory[id]; render(); }
+  else if(act === "edit") startEdit(p);
+  else if(act === "renew") startRenew(p);
+  else if(act === "close") openClose(p);
+  else if(act === "reopen") reopenPermit(p);
+  else if(act === "purge") purgePermit(p);
+}
+function openClose(p){
+  var S = state.settings;
+  if(!S.reasons.length){ toast("أضف سبب إغلاق من تبويب الإعدادات أولاً"); return; }
+  closingId = p.id;
+  $("closeTitle").textContent = "إغلاق رخصة " + p.licenseNo;
+  $("closeReasonSel").innerHTML = '<option value="">— اختر السبب —</option>' +
+    S.reasons.map(function(r){ return '<option value="' + esc(r) + '">' + esc(r) + "</option>"; }).join("");
+  $("closeOverlay").classList.add("show");
+}
+function closeClose(){
+  $("closeOverlay").classList.remove("show");
+  closingId = null;
+}
+function reopenPermit(p){
+  var clash = state.permits.some(function(x){ return x !== p && x.licenseNo === p.licenseNo && x.status !== "closed"; });
+  if(clash){ toast("لا يمكن إعادة فتح الرخصة: رقم " + p.licenseNo + " مسجل على رخصة سارية أخرى."); return; }
+  p.status = "active"; p.closedAt = ""; p.closeReason = ""; p.updatedAt = new Date().toISOString();
+  addHistory(p, "إعادة فتح", describe(p));
+  addLog("reopen", p.licenseNo, describe(p));
+  var ok = save(); render(); notifySaved("أُعيد فتح رخصة " + p.licenseNo, ok);
+}
+function purgePermit(p){
+  askConfirm("حذف نهائي للرخصة " + p.licenseNo,
+    "هتتحذف من السحابة والجهاز نهائياً ولا يمكن التراجع. لو عايز تحتفظ بيها للتقرير سيبها في الأرشيف.",
+    "حذف نهائي", true, function(){
+      state.permits = state.permits.filter(function(x){ return x.id !== p.id; });
+      addLog("delete", p.licenseNo, describe(p));
+      var ok = save(); render(); notifySaved("حُذفت رخصة " + p.licenseNo, ok);
+    });
+}
+function shareWhatsApp(p){
+  var info = statusInfo(p);
+  var text = "*رخصة حفر رقم " + p.licenseNo + "*\n" +
+    "الفرع: " + p.branch + "\nمن: " + p.from + "\nإلى: " + p.to + "\nالمنطقة: " + p.region + "\n" +
+    "من " + fmtDate(p.start) + " إلى " + fmtDate(p.end) + "\nالحالة: " + info.label +
+    (p.notes ? "\nملحوظات: " + p.notes : "");
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+function printPermit(p){
+  var S = state.settings, info = statusInfo(p);
+  var rows = [["رقم الرخصة", p.licenseNo], ["رقم الفرع", p.branch], ["من", p.from], ["إلى", p.to],
+    ["المنطقة", p.region], ["تاريخ البداية", fmtDate(p.start)], ["تاريخ النهاية", fmtDate(p.end)], ["الحالة", info.label]];
+  if(p.status === "closed") rows.push(["تاريخ الإغلاق", closedKey(p) ? fmtDate(closedKey(p)) : "غير مسجل"]);
+  if(p.notes) rows.push(["ملحوظات", p.notes]);
+  var logo = S.logo ? '<img class="pdf-logo" src="' + S.logo + '" alt="">' : "";
+  $("printArea").innerHTML =
+    '<div class="pdf-head">' + logo + '<div class="pdf-owner"><b>' + esc(S.owner) + "</b><div>رخص الحفر</div></div>" +
+    '<div class="pdf-date">تاريخ الطباعة: ' + fmtDate(todayKey()) + "</div></div>" +
+    '<h1 class="pdf-title">رخصة حفر رقم ' + esc(p.licenseNo) + "</h1>" +
+    '<table class="pdf-table">' + rows.map(function(r){ return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("") + "</table>" +
+    '<div class="pdf-sign"><div>توقيع المسؤول</div><div>الختم</div></div>';
+  var oldTitle = document.title;
+  document.title = p.licenseNo;
+  window.print();
+  document.title = oldTitle;
+  $("printArea").innerHTML = "";
+}
+
+/* ---------- notifications ---------- */
+function checkNotifications(){
+  if(!("Notification" in window) || Notification.permission !== "granted") return;
+  var sent = {};
+  try{ sent = JSON.parse(localStorage.getItem(KEY + "-notified") || "{}") || {}; }catch(e){ sent = {}; }
+  var today = todayKey(), changed = false;
+  state.permits.forEach(function(p){
+    if(p.status === "closed") return;
+    var info = statusInfo(p);
+    if(info.key === "ok" || sent[p.id] === today) return;
+    try{ new Notification("رخصة " + p.licenseNo + " — فرع " + p.branch, { body: info.label }); }
+    catch(e){ return; }
+    sent[p.id] = today; changed = true;
+  });
+  if(changed){ try{ localStorage.setItem(KEY + "-notified", JSON.stringify(sent)); }catch(e){} }
+}
+function enableNotifications(){
+  if(!("Notification" in window)){ toast("المتصفح ده مش بيدعم التنبيهات"); return; }
+  Notification.requestPermission().then(function(res){
+    if(res === "granted"){ toast("التنبيهات مفعّلة"); checkNotifications(); }
+    else toast("لم يُسمح بالتنبيهات من المتصفح");
+  });
+}
+function setTheme(dark){
+  document.body.classList.toggle("dark", !!dark);
+  try{ localStorage.setItem(KEY + "-theme", dark ? "dark" : "light"); }catch(e){}
+}
+
+/* ---------- form ---------- */
+function val(id){ return toWestern($(id).value).trim(); }
+function formValues(){
+  return { licenseNo: val("fLicense"), branch: val("fBranch"), from: val("fFrom"), to: val("fTo"),
+    start: $("fStart").value, end: $("fEnd").value, region: val("fRegion"), notes: val("fNotes") };
+}
+function validate(v){
+  if(!v.licenseNo) return "اكتب رقم الرخصة.";
+  if(!v.branch) return "اكتب رقم الفرع.";
+  if(!v.from) return "اكتب «من».";
+  if(!v.to) return "اكتب «إلى».";
+  if(!v.start) return "اختر تاريخ البداية.";
+  if(!v.end) return "اختر تاريخ النهاية.";
+  if(v.end < v.start) return "تاريخ النهاية قبل تاريخ البداية — راجعهما.";
+  if(!v.region) return "اكتب المنطقة.";
+  return "";
+}
+function showFormErr(msg){
+  var e = $("formErr");
+  e.textContent = msg;
+  e.className = "form-err" + (msg ? " show" : "");
+}
+function resetForm(){
+  $("permitForm").reset();
+  showFormErr("");
+  $("fLicense").focus();
+}
+function startEdit(p){
+  editingId = p.id;
+  $("fLicense").value = p.licenseNo; $("fBranch").value = p.branch;
+  $("fFrom").value = p.from; $("fTo").value = p.to;
+  $("fStart").value = p.start; $("fEnd").value = p.end;
+  $("fRegion").value = p.region; $("fNotes").value = p.notes || "";
+  $("formTitle").textContent = "تعديل رخصة " + p.licenseNo;
+  $("submitBtn").textContent = "حفظ التعديل";
+  $("cancelEdit").classList.add("show");
+  showFormErr("");
+  $("formPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function cancelEdit(){
+  editingId = null;
+  $("permitForm").reset();
+  $("formTitle").textContent = "تسجيل رخصة جديدة";
+  $("submitBtn").textContent = "حفظ الرخصة";
+  $("cancelEdit").classList.remove("show");
+  showFormErr("");
+}
+function startRenew(p){
+  renewingId = p.id;
+  $("renewTitle").textContent = "تجديد رخصة " + p.licenseNo;
+  $("renewText").textContent = "الحالية: من " + fmtDate(p.start) + " إلى " + fmtDate(p.end) + " (" + statusInfo(p).label + "). اكتب تاريخي التجديد كما في الرخصة الجديدة.";
+  var next = parseDate(p.end);
+  next.setDate(next.getDate() + 1);
+  $("rStart").value = dateKey(next);
+  var endGuess = new Date(next); endGuess.setDate(endGuess.getDate() + 29);
+  $("rEnd").value = dateKey(endGuess);
+  $("renewErr").className = "form-err";
+  $("renewOverlay").classList.add("show");
+}
+function mergeBackup(incoming, incomingLog, incomingSettings){
+  function permitKey(p){ return [p.licenseNo, p.branch].map(function(x){ return cleanStr(x).trim().toLowerCase(); }).join("|"); }
+  var added = 0, updated = 0;
+  incoming.forEach(function(src){
+    var key = permitKey(src), target = null;
+    for(var i = 0; i < state.permits.length; i++){
+      if(permitKey(state.permits[i]) === key){ target = state.permits[i]; break; }
+    }
+    if(!target){ state.permits.push(src); added++; return; }
+    var localTime = Date.parse(target.updatedAt || target.createdAt || "") || 0;
+    var remoteTime = Date.parse(src.updatedAt || src.createdAt || "") || 0;
+    var keepId = target.id;
+    var seenH = {}, combined = (target.history || []).concat(src.history || []).filter(function(h){
+      var k = [h.at, h.type, h.detail].join("|");
+      if(seenH[k]) return false; seenH[k] = true; return true;
+    });
+    if(remoteTime > localTime){ Object.assign(target, src); target.id = keepId; updated++; }
+    target.history = combined;
+  });
+  var seen = {}, mergedLog = [];
+  state.log.concat(incomingLog).forEach(function(e){
+    var k = [e.at, e.date, e.type, e.licenseNo, e.detail].join("|");
+    if(!seen[k]){ seen[k] = true; mergedLog.push(e); }
+  });
+  state.log = mergedLog;
+  if(incomingSettings){
+    var S = state.settings;
+    (incomingSettings.regions || []).forEach(function(r){ if(S.regions.indexOf(r) === -1) S.regions.push(r); });
+    (incomingSettings.reasons || []).forEach(function(r){ if(S.reasons.indexOf(r) === -1) S.reasons.push(r); });
+  }
+  addLog("edit", "—", "تم دمج نسخة احتياطية: إضافة " + added + " وتحديث " + updated + " رخصة");
+  var ok = save(); applyColors(); render(); renderSettings();
+  notifySaved("اكتمل الدمج: إضافة " + added + " وتحديث " + updated + " رخصة", ok);
+}
+function replaceAll(clean){
+  state.permits = clean.permits;
+  state.log = clean.log;
+  state.settings = clean.settings;
+  addLog("edit", "—", "استُبدلت البيانات بنسخة احتياطية فيها " + clean.permits.length + " رخصة");
+  var ok = save(); applyColors(); render(); renderSettings();
+  notifySaved("استُوردت " + clean.permits.length + " رخصة بالاستبدال", ok);
+}
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  var rows = [], row = [], cell = "", q = false;
+  text = text.replace(/^\ufeff/, "");
+  for(var i = 0; i < text.length; i++){
+    var c = text[i];
+    if(q){
+      if(c === '"'){ if(text[i+1] === '"'){ cell += '"'; i++; } else q = false; }
+      else cell += c;
+    }
+    else if(c === '"') q = true;
+    else if(c === ","){ row.push(cell); cell = ""; }
+    else if(c === "\n" || c === "\r"){
+      if(c === "\r" && text[i+1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    }
+    else cell += c;
+  }
+  if(cell !== "" || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(x){ return x.trim() !== ""; }); });
+}
+function csvDate(v){
+  v = toWestern(v).trim();
+  var m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m) return m[3] + "-" + pad(+m[2]) + "-" + pad(+m[1]);
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
+}
+
+/* ---------- data files ---------- */
+function downloadBlob(blob, filename){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 400);
+}
+function downloadApp(){
+  var clone = document.documentElement.cloneNode(true);
+  ["list","archiveList","alerts","stats","logList","repTable","repBars","monthOut","settingsBody"].forEach(function(id){
+    var el = clone.querySelector("#" + id);
+    if(el){ el.innerHTML = ""; el.className = el.className.replace(" show",""); }
+  });
+  clone.querySelectorAll(".overlay").forEach(function(o){ o.classList.remove("show"); });
+  var toastEl = clone.querySelector("#toast");
+  if(toastEl) toastEl.classList.remove("show");
+  clone.querySelectorAll("input").forEach(function(i){ if(i.type !== "file") i.removeAttribute("value"); });
+  var html = "<!doctype html>\n" + clone.outerHTML;
+  downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), "رخص-الحفر.html");
+  toast("نُزّل ملف البرنامج — افتحه على جهازك واشتغل دون إنترنت");
+}
+
+/* ---------- init ---------- */
+function switchView(name){
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-view") === name); });
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-" + name); });
+  if(name === "settings") renderSettings();
+}
+function goto(id){
+  $("search").value = ""; $("filterStatus").value = "all"; $("filterRegion").value = "all";
+  switchView("permits"); renderList();
+  var card = document.querySelector('[data-card="' + id + '"]');
+  if(card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+["fLicense","fBranch","fFrom","fTo","fRegion","fNotes","search","archSearch"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    var el = this, pos = el.selectionStart, v = toWestern(el.value);
+    if(v !== el.value){ el.value = v; el.setSelectionRange(pos, pos); }
+  });
+});
+
+var searchTimer = null;
+$("search").addEventListener("input", function(){ clearTimeout(searchTimer); searchTimer = setTimeout(renderList, 150); });
+$("filterStatus").addEventListener("change", renderList);
+$("filterRegion").addEventListener("change", renderList);
+$("archSearch").addEventListener("input", renderArchive);
+$("repMonth").addEventListener("change", renderMonthly);
+$("logDate").addEventListener("change", renderLog);
+
+[$("list"), $("archiveList")].forEach(function(el){
+  el.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-act]");
+    if(b && el.contains(b)) handleAction(b.getAttribute("data-act"), b.getAttribute("data-id"));
+  });
+});
+$("alerts").addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-goto]");
+  if(b) goto(b.getAttribute("data-goto"));
+});
+
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click", function(){ switchView(t.getAttribute("data-view")); });
+});
+
+$("permitForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var v = formValues(), err = validate(v);
+  if(err){ showFormErr(err); return; }
+  showFormErr("");
+  if(editingId){
+    var p = findPermit(editingId);
+    if(!p){ cancelEdit(); return; }
+    var dupEdit = state.permits.some(function(x){ return x.id !== editingId && x.licenseNo === v.licenseNo && x.status !== "closed"; });
+    if(dupEdit){ showFormErr("رقم الرخصة " + v.licenseNo + " مسجل أصلاً على رخصة سارية أخرى."); return; }
+    Object.assign(p, v); ensureRegion(v.region);
+    p.updatedAt = new Date().toISOString();
+    addHistory(p, "تعديل", describe(p));
+    addLog("edit", p.licenseNo, describe(p));
+    var okE = save(); cancelEdit(); render(); notifySaved("حُفظ تعديل رخصة " + p.licenseNo, okE);
+    return;
+  }
+  var dup = null;
+  state.permits.forEach(function(x){ if(x.licenseNo === v.licenseNo && x.status !== "closed") dup = x; });
+  if(dup){
+    askConfirm("رقم الرخصة مسجل أصلاً",
+      "الرخصة " + v.licenseNo + " موجودة (" + describe(dup) + "). هل هذا تجديد لها؟ عند التأكيد ستتحدث تواريخها وبياناتها ويُسجل التجديد في سجلها وسجل اليوم.",
+      "نعم، تجديد", false, function(){
+        Object.assign(dup, v); ensureRegion(v.region);
+        dup.status = "active"; dup.closedAt = ""; dup.closeReason = "";
+        dup.updatedAt = new Date().toISOString();
+        addHistory(dup, "تجديد", describe(dup));
+        addLog("renew", dup.licenseNo, describe(dup));
+        var okD = save(); resetForm(); render(); notifySaved("جُددت رخصة " + dup.licenseNo, okD);
+      });
+    return;
+  }
+  var now = new Date().toISOString();
+  var permit = Object.assign({ id: uid(), status: "active", closedAt: "", closeReason: "", history: [], createdAt: now, updatedAt: now }, v);
+  ensureRegion(v.region);
+  addHistory(permit, "إضافة", describe(permit));
+  state.permits.push(permit);
+  addLog("add", permit.licenseNo, describe(permit));
+  var okN = save(); resetForm(); render();
+  notifySaved("سُجلت رخصة " + permit.licenseNo + " — " + statusInfo(permit).label, okN);
+});
+$("cancelEdit").addEventListener("click", cancelEdit);
+
+/* close modal */
+$("closeYes").addEventListener("click", function(){
+  var p = findPermit(closingId), reason = $("closeReasonSel").value;
+  if(!p){ closeClose(); return; }
+  if(!reason){ toast("اختر سبب الإغلاق"); return; }
+  var now = new Date().toISOString();
+  p.status = "closed"; p.closedAt = now; p.closeReason = reason; p.updatedAt = now;
+  addHistory(p, "إغلاق", reason + " — " + describe(p));
+  addLog("close", p.licenseNo, reason + " — " + describe(p));
+  closeClose();
+  var ok = save(); render(); notifySaved("أُغلقت رخصة " + p.licenseNo + " وتحولت للأرشيف", ok);
+});
+$("closeNo").addEventListener("click", closeClose);
+
+/* renew modal */
+$("renewNo").addEventListener("click", function(){ $("renewOverlay").classList.remove("show"); renewingId = null; });
+$("renewYes").addEventListener("click", function(){
+  var p = findPermit(renewingId);
+  if(!p){ $("renewOverlay").classList.remove("show"); return; }
+  var s = $("rStart").value, e = $("rEnd").value, err = "";
+  if(!s) err = "اختر تاريخ بداية التجديد.";
+  else if(!e) err = "اختر تاريخ نهاية التجديد.";
+  else if(e < s) err = "تاريخ نهاية التجديد قبل بدايته — راجعهما.";
+  if(err){ var box = $("renewErr"); box.textContent = err; box.className = "form-err show"; return; }
+  var old = "من " + fmtDate(p.start) + " إلى " + fmtDate(p.end);
+  p.start = s; p.end = e; p.status = "active"; p.closedAt = ""; p.closeReason = "";
+  p.updatedAt = new Date().toISOString();
+  addHistory(p, "تجديد", "كانت " + old + "، وأصبحت من " + fmtDate(s) + " إلى " + fmtDate(e));
+  addLog("renew", p.licenseNo, describe(p));
+  $("renewOverlay").classList.remove("show");
+  renewingId = null;
+  var ok = save(); render(); notifySaved("جُددت رخصة " + p.licenseNo + " — " + statusInfo(p).label, ok);
+});
+
+/* confirm modal */
+$("confirmYes").addEventListener("click", function(){
+  $("confirmOverlay").classList.remove("show");
+  if(confirmCallback) confirmCallback();
+  confirmCallback = null;
+});
+$("confirmNo").addEventListener("click", function(){
+  $("confirmOverlay").classList.remove("show");
+  confirmCallback = null;
+  $("confirmMerge").style.display = "none";
+});
+
+/* settings page: delegated */
+$("settingsBody").addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-act]");
+  if(!b) return;
+  var S = state.settings, act = b.getAttribute("data-act"), i = +b.getAttribute("data-i");
+  if(act === "logo-pick"){ $("logoFile").click(); return; }
+  if(act === "logo-del"){ S.logo = ""; persist(); return; }
+  if(act === "colors-reset"){ S.colors = defaultSettings().colors; persist(); return; }
+  if(act === "reg-add"){
+    var rv = $("newRegion").value.trim();
+    if(!rv){ toast("اكتب اسم المنطقة"); return; }
+    if(S.regions.indexOf(rv) !== -1){ toast("المنطقة دي موجودة"); return; }
+    S.regions.push(rv); persist(); return;
+  }
+  if(act === "reg-del"){
+    var name = S.regions[i], n = state.permits.filter(function(p){ return p.region === name; }).length;
+    if(n){ toast("لا يمكن حذف منطقة فيها " + n + " رخصة. غيّر اسمها أو انقل الرخص الأول"); return; }
+    S.regions.splice(i, 1); persist(); return;
+  }
+  if(act === "rsn-add"){
+    var sv = $("newReason").value.trim();
+    if(!sv){ toast("اكتب سبب الإغلاق"); return; }
+    if(S.reasons.indexOf(sv) !== -1){ toast("السبب ده موجود"); return; }
+    S.reasons.push(sv); persist(); return;
+  }
+  if(act === "rsn-del"){ S.reasons.splice(i, 1); persist(); return; }
+  if(act === "lvl-add"){
+    var mx = S.levels.reduce(function(m, l){ return Math.max(m, l.days); }, 0);
+    S.levels.push({ id: uid(), name: "مستوى جديد", days: mx + 1, color: "#c9a227" });
+    persist(); return;
+  }
+  if(act === "lvl-del"){ S.levels.splice(i, 1); persist(); return; }
+});
+$("settingsBody").addEventListener("change", function(ev){
+  var t = ev.target, S = state.settings;
+  if(t.id === "logoFile"){ var f = t.files[0]; t.value = ""; if(f) onLogoFile(f); return; }
+  var set = t.getAttribute("data-set");
+  if(!set) return;
+  var i = +t.getAttribute("data-i");
+  if(set === "owner"){ S.owner = t.value.trim() || defaultSettings().owner; }
+  else if(set === "region"){ renameRegion(i, t.value); }
+  else if(set === "lvl-name"){
+    var ln = t.value.trim();
+    if(!ln){ toast("اكتب اسم المستوى"); renderSettings(); return; }
+    S.levels[i].name = ln;
+  }
+  else if(set === "lvl-days"){
+    var d = Math.floor(Number(t.value));
+    if(!(d >= 0)){ toast("عدد الأيام لازم يكون رقم 0 أو أكتر"); renderSettings(); return; }
+    S.levels[i].days = d;
+  }
+  else if(set === "lvl-color"){ if(HEX.test(t.value)) S.levels[i].color = t.value; }
+  else if(set === "reason"){
+    var rn = t.value.trim();
+    if(!rn || (rn !== S.reasons[i] && S.reasons.indexOf(rn) !== -1)){ toast("السبب فاضي أو مكرر"); renderSettings(); return; }
+    S.reasons[i] = rn;
+  }
+  else if(set === "color"){
+    var k = t.getAttribute("data-key");
+    if(HEX.test(t.value)) S.colors[k] = t.value;
+  }
+  persist();
+});
+
+/* backup */
+$("downloadApp").addEventListener("click", downloadApp);
+$("downloadApp2").addEventListener("click", downloadApp);
+$("exportJson").addEventListener("click", function(){
+  var payload = { app: "rkhs-lhfr-offline", version: 2, exportedAt: new Date().toISOString(),
+    settings: state.settings, permits: state.permits, log: state.log };
+  downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }),
+    "نسخة-احتياطية-رخص-الحفر-" + todayKey() + ".json");
+  toast("صُدّرت النسخة الاحتياطية (" + state.permits.length + " رخصة)");
+});
+$("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+$("importFile").addEventListener("change", function(){
+  var file = this.files[0];
+  this.value = "";
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var data;
+    try{ data = JSON.parse(String(reader.result)); }
+    catch(e){ toast("هذا الملف ليس نسخة احتياطية صالحة"); return; }
+    if(!isObj(data) || !Array.isArray(data.permits)){ toast("هذا الملف ليس نسخة احتياطية من رخص الحفر"); return; }
+    var clean = sanitizeAll(data.permits, data.log, data.settings);
+    askConfirm("استيراد " + clean.permits.length + " رخصة",
+      "استبدال: يمسح البيانات الحالية ويستخدم إعدادات النسخة. دمج: يضيف الرخص الجديدة ويحدّث الموجودة بنفس رقم الرخصة ورقم الفرع، ويضيف المناطق والأسباب الجديدة.",
+      "استبدال الكل", true, function(){ replaceAll(clean); });
+    $("confirmMerge").style.display = "block";
+    $("confirmMerge").onclick = function(){
+      $("confirmOverlay").classList.remove("show");
+      $("confirmMerge").style.display = "none";
+      mergeBackup(clean.permits, clean.log, clean.settings);
+      confirmCallback = null;
+    };
+  };
+  reader.readAsText(file);
+});
+$("importCsvBtn").addEventListener("click", function(){ $("importCsvFile").click(); });
+$("importCsvFile").addEventListener("change", function(){
+  var file = this.files[0];
+  this.value = "";
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var rows = parseCSV(String(reader.result));
+    if(rows.length < 2){ toast("الملف فاضي أو مفيهوش صفوف"); return; }
+    var head = rows[0].map(function(h){ return toWestern(h).trim(); });
+    var col = function(name){ return head.indexOf(name); };
+    var iLic = col("رقم الرخصة"), iBr = col("رقم الفرع"), iFrom = col("من"), iTo = col("إلى"),
+        iStart = col("تاريخ البداية"), iEnd = col("تاريخ النهاية"), iReg = col("المنطقة"), iNotes = col("ملحوظات");
+    if(iLic < 0 || iBr < 0 || iStart < 0 || iEnd < 0){
+      toast("أعمدة الملف مش مطابقة: لازم يكون فيه رقم الرخصة ورقم الفرع وتاريخ البداية والنهاية");
+      return;
+    }
+    var now = new Date().toISOString(), list = [], skipped = 0, regions = [];
+    rows.slice(1).forEach(function(r){
+      var g = function(i){ return i < 0 ? "" : toWestern(r[i] || "").trim(); };
+      var p = { licenseNo: g(iLic), branch: g(iBr), from: g(iFrom), to: g(iTo), region: g(iReg), notes: g(iNotes),
+        start: csvDate(g(iStart)), end: csvDate(g(iEnd)), status: "active", closedAt: "", closeReason: "",
+        history: [], updatedAt: now, createdAt: now };
+      if(p.licenseNo && p.start && p.end){
+        list.push(p);
+        if(p.region && regions.indexOf(p.region) === -1) regions.push(p.region);
+      } else skipped++;
+    });
+    var clean = sanitizeAll(list, [], null).permits;
+    askConfirm("استيراد " + clean.length + " رخصة من CSV",
+      "الرخص الموجودة (بنفس رقم الرخصة ورقم الفرع) هتتحدث بالبيانات دي، والباقي هيتضاف." +
+      (skipped ? " (اتخطى " + skipped + " صف ناقص)" : ""),
+      "دمج", false, function(){ mergeBackup(clean, [], { regions: regions }); });
+  };
+  reader.readAsText(file);
+});
+$("exportCsv").addEventListener("click", function(){
+  var head = ["رقم الرخصة","رقم الفرع","من","إلى","تاريخ البداية","تاريخ النهاية","المنطقة","الحالة","الأيام المتبقية","ملحوظات"];
+  var lines = [head.join(",")];
+  state.permits.slice().sort(function(a,b){ return (a.end || "").localeCompare(b.end || ""); }).forEach(function(p){
+    var cells = [p.licenseNo, p.branch, p.from, p.to, fmtDate(p.start), fmtDate(p.end), p.region,
+      statusInfo(p).label, p.status === "closed" ? "" : daysLeft(p), p.notes];
+    lines.push(cells.map(function(c){
+      if(typeof c === "number") return String(c);
+      var value = String(c == null ? "" : c);
+      if(/^[\s]*[=+@\-]/.test(value)) value = "'" + value;
+      return '"' + value.replace(/"/g, '""') + '"';
+    }).join(","));
+  });
+  downloadBlob(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }),
+    "رخص-الحفر-" + todayKey() + ".csv");
+  toast("صُدّر جدول الرخص");
+});
+$("notifyBtn").addEventListener("click", enableNotifications);
+$("darkBtn").addEventListener("click", function(){ setTheme(!document.body.classList.contains("dark")); });
+
+/* start */
+load();
+applyColors();
+$("logDate").value = todayKey();
+$("repMonth").value = todayKey().slice(0,7);
+try{ setTheme(localStorage.getItem(KEY + "-theme") === "dark"); }catch(e){}
+render();
+renderSettings();
+setInterval(render, 60000);
+</script>
+</body>
+</html>

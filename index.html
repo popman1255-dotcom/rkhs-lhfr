@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رخص الحفر — دخول الموظفين</title>
+<style>
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#edf0f5;color:#1c2733}
+  .auth-box{max-width:400px;margin:60px auto;background:#fff;border-radius:14px;padding:24px;border-top:5px solid #c9a227;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  h2{margin:0 0 6px;color:#0f2a4a}.muted{color:#66788c;font-size:.92rem;margin-bottom:16px}
+  label{display:block;font-weight:700;margin:10px 0 4px;color:#0f2a4a}
+  input{width:100%;box-sizing:border-box;min-height:42px;padding:8px 12px;border:1px solid #d8e0ea;border-radius:10px}
+  button{width:100%;margin-top:14px;min-height:44px;border:0;border-radius:10px;background:#0f2a4a;color:#fff;font-weight:800;cursor:pointer}
+  .err{color:#b42318;font-size:.9rem;margin-top:10px;display:none}
+  .bar{display:none;background:#0f2a4a;color:#fff;padding:10px 16px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bar button{width:auto;margin:0;padding:6px 12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35)}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px}
+  .modal.show{display:flex}.modal-card{background:#fff;padding:20px;border-radius:14px;max-width:360px;width:100%}
+  #appFrame{display:none;width:100%;height:calc(100vh - 56px);border:0}
+</style>
+</head>
+<body>
+
+<div class="auth-box" id="authBox">
+  <h2>دخول رخص الحفر</h2>
+  <div class="muted">اكتب الرقم الوظيفي (مثل 1000) وكلمة المرور</div>
+  <form id="loginForm">
+    <label for="empCode">الرقم الوظيفي</label>
+    <input id="empCode" type="text" required placeholder="1000">
+    <label for="empPass">كلمة المرور</label>
+    <input id="empPass" type="password" required placeholder="••••••">
+    <button type="submit">دخول</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div class="bar" id="topBar">
+  <span id="userLabel"></span>
+  <div>
+    <button type="button" id="openPwBtn">تغيير الرقم السري</button>
+    <button type="button" id="logoutBtn">خروج</button>
+  </div>
+</div>
+
+<iframe id="appFrame" src="permit.html"></iframe>
+
+<div class="modal" id="pwModal">
+  <div class="modal-card">
+    <h3>تغيير الرقم السري</h3>
+    <label for="curPw">الرقم السري الحالي</label>
+    <input id="curPw" type="password" required>
+    <label for="newPw">الرقم السري الجديد (6 أحرف/أرقام فأكثر)</label>
+    <input id="newPw" type="password" required>
+    <button type="button" id="savePwBtn">حفظ</button>
+    <button type="button" id="closePwBtn" style="background:#eef2f7;color:#0f2a4a">إلغاء</button>
+    <div class="err" id="pwErr"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut,
+  updatePassword, EmailAuthProvider, reauthenticateWithCredential
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+const DOMAIN = "popman.com";
+const firebaseConfig = {
+  apiKey: "AIzaSyD0xUKHP08_gUI0GpEP79Sojhx_N72_rM0",
+  authDomain: "pop-4b882.firebaseapp.com",
+  databaseURL: "https://pop-4b882-default-rtdb.firebaseio.com",
+  projectId: "pop-4b882",
+  storageBucket: "pop-4b882.firebasestorage.app",
+  messagingSenderId: "231776887882",
+  appId: "1:231776887882:web:71998865939c8bcd56f2b3"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const dbRef = ref(db, "rkhs_lhfr_shared");
+
+const loginErr = document.getElementById("loginErr");
+const showErr = (el, msg) => { el.textContent = msg; el.style.display = "block"; };
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  loginErr.style.display = "none";
+  const raw = document.getElementById("empCode").value.trim();
+  const email = raw.includes("@") ? raw : `${raw}@${DOMAIN}`;
+  const pass = document.getElementById("empPass").value;
+  try { await signInWithEmailAndPassword(auth, email, pass); }
+  catch { showErr(loginErr, "بيانات الدخول غير صحيحة."); }
+});
+
+let stopSync = null;
+onAuthStateChanged(auth, (user) => {
+  const authBox = document.getElementById("authBox");
+  const topBar = document.getElementById("topBar");
+  const frame = document.getElementById("appFrame");
+  if (stopSync) { stopSync(); stopSync = null; }
+  if (!user) {
+    authBox.style.display = "block"; topBar.style.display = "none"; frame.style.display = "none";
+    return;
+  }
+  authBox.style.display = "none"; topBar.style.display = "flex"; frame.style.display = "block";
+  const emp = (user.email || "").replace(`@${DOMAIN}`, "");
+  document.getElementById("userLabel").textContent = `مستخدم: ${emp}`;
+
+  stopSync = onValue(dbRef, (snap) => {
+    const val = snap.val();
+    if (val) localStorage.setItem("rkhs-lhfr-offline-v1", JSON.stringify(val));
+    frame.contentWindow?.postMessage({ type: "CLOUD_SYNC", emp }, "*");
+  });
+});
+
+window.addEventListener("message", async (ev) => {
+  if (!auth.currentUser || ev.data?.type !== "SAVE_CLOUD") return;
+  await set(dbRef, { ...ev.data.payload, updatedBy: auth.currentUser.email, updatedAt: new Date().toISOString() });
+});
+
+document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+const pwModal = document.getElementById("pwModal");
+const pwErr = document.getElementById("pwErr");
+document.getElementById("openPwBtn").addEventListener("click", () => { pwErr.style.display = "none"; pwModal.classList.add("show"); });
+document.getElementById("closePwBtn").addEventListener("click", () => pwModal.classList.remove("show"));
+document.getElementById("savePwBtn").addEventListener("click", async () => {
+  pwErr.style.display = "none";
+  const cur = document.getElementById("curPw").value;
+  const nw = document.getElementById("newPw").value;
+  if (nw.length < 6) return showErr(pwErr, "الرقم السري الجديد 6 خانات على الأقل.");
+  try {
+    const cred = EmailAuthProvider.credential(auth.currentUser.email, cur);
+    await reauthenticateWithCredential(auth.currentUser, cred);
+    await updatePassword(auth.currentUser, nw);
+    pwModal.classList.remove("show");
+    document.getElementById("curPw").value = ""; document.getElementById("newPw").value = "";
+  } catch { showErr(pwErr, "تأكد من الرقم السري الحالي."); }
+});
+</script>
+</body>
+</html>
